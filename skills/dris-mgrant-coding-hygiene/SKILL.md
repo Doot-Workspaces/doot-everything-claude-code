@@ -24,7 +24,41 @@ Layer 1 — THEME + UTILITIES ("frappe_theme" + "sva_frappe")
 
 ---
 
-## 2. Configuration Decision Tree
+## 2. Grant Flow Awareness — Know Before You Code
+
+**Every developer touching grant-related code MUST know which of the five grant flows they are affecting.** A change to the Proposal DocType can break Flows 2-5. A change to the Grant DocType affects all five.
+
+```
+FLOW 1 — Direct Grant Creation
+  No application phase. Donor creates Grant directly.
+  DocTypes touched: Donor → NGO → Grant
+
+FLOW 2 — GAF → Project → Grants (Full Multi-Year)
+  Full digitisation. Proposal converts to Project. Project spans years; each year = one Grant.
+  DocTypes touched: Donor → NGO → Proposal (GAF) → Project → Grant(s)
+
+FLOW 3 — Application → Grant (Simple Multi-Year)
+  Proposal directly converts to Grant. No separate Project container.
+  DocTypes touched: Donor → NGO → Proposal → Grant
+
+FLOW 4 — RFP → GAF → Project → Grant
+  Donor publishes RFP. NGOs apply via Proposal web form.
+  DocTypes touched: RFP → RFP Invitation → Proposal → Project → Grant
+
+FLOW 5 — RFP → Application → Grant
+  RFP published, NGO applies, directly converts to Grant.
+  DocTypes touched: RFP → Proposal → Grant
+```
+
+**Rules for developers:**
+- Project is NEVER created manually — always from Proposal reaching the appropriate workflow stage
+- Grant is created directly (Flows 1, 3) or downstream from Project (Flows 2, 4)
+- NGO Due Diligence gate applies across ALL five flows — never bypass it
+- **Grant Lock rule:** All 23 linked DocType categories must be in Positive or Negative closure before a Grant can be locked. If you add a new linked DocType, register it in the Grant Lock check.
+
+---
+
+## 3. Configuration Decision Tree
 
 Before writing any code, determine the correct mechanism. Wrong choice = silent breakage or deployment conflicts.
 
@@ -76,7 +110,7 @@ Every configuration item has exactly ONE source:
 
 ---
 
-## 3. Fixture Discipline
+## 4. Fixture Discipline
 
 ### File Locations (Client App)
 
@@ -129,7 +163,7 @@ def set_property_setters():
 
 ---
 
-## 4. Permission Architecture
+## 5. Permission Architecture
 
 Frappe permissions = row-level security. Every custom DocType MUST have explicit permissions.
 
@@ -170,7 +204,7 @@ Frappe permissions = row-level security. Every custom DocType MUST have explicit
 
 ---
 
-## 5. Security Standards
+## 6. Security Standards
 
 ### Secrets — Absolute Rules
 
@@ -223,7 +257,7 @@ frappe.db.sql(f"SELECT name FROM `tabGrant` WHERE ngo = '{ngo_name}'")
 
 ---
 
-## 6. Frappe Patterns & Lifecycle
+## 7. Frappe Patterns & Lifecycle
 
 ### Workflow State Handling
 
@@ -274,7 +308,7 @@ if doc.workflow_state == "Approved":
 
 ---
 
-## 7. Common Mistakes — Learn From These
+## 8. Common Mistakes — Learn From These
 
 | # | Mistake | Lesson |
 |---|---------|--------|
@@ -289,7 +323,7 @@ if doc.workflow_state == "Approved":
 
 ---
 
-## 8. Change Documentation (CODE_JOURNAL.md)
+## 9. Change Documentation (CODE_JOURNAL.md)
 
 Every repository with client-facing code MUST maintain a `CODE_JOURNAL.md`. Update after every PR merge.
 
@@ -321,7 +355,7 @@ bench --site {site} clear-cache
 
 ---
 
-## 9. Deployment & Verification
+## 10. Deployment & Verification
 
 ### Pre-Merge Checklist
 
@@ -366,7 +400,7 @@ bench restart
 
 ---
 
-## 10. Quick Reference — Where Things Live
+## 11. Quick Reference — Where Things Live
 
 | Question | Answer |
 |----------|--------|
@@ -386,7 +420,7 @@ bench restart
 
 ---
 
-## 11. Environment Segregation
+## 12. Environment Segregation
 
 | Environment | Data | Access | Rule |
 |-------------|------|--------|------|
